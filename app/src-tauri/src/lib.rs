@@ -1067,6 +1067,31 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(app_state)
         .setup(move |app| {
+            // デフォルト設定ファイルのコピー（初回起動時のみ）
+            // インストーラーに同梱された設定ファイルを、ユーザーの設定ディレクトリにコピーする
+            let config_path = IntegrationsConfig::config_path();
+            if !config_path.exists() {
+                if let Ok(resource_dir) = app.path().resource_dir() {
+                    let default_config = resource_dir.join("resources/default-integrations.toml");
+                    if default_config.exists() {
+                        if let Some(parent) = config_path.parent() {
+                            let _ = std::fs::create_dir_all(parent);
+                        }
+                        match std::fs::copy(&default_config, &config_path) {
+                            Ok(_) => {
+                                // 新しい設定でプラグインを再読み込み
+                                if let Err(e) = watcher_state.plugin_manager.load_from_config() {
+                                    eprintln!("Failed to reload plugins after copying default config: {}", e);
+                                }
+                            }
+                            Err(e) => {
+                                eprintln!("Failed to copy default config: {}", e);
+                            }
+                        }
+                    }
+                }
+            }
+
             // Start the background watcher
             start_watcher_thread(watcher_state);
 

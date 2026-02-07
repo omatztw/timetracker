@@ -1,0 +1,36 @@
+# TimeTracker 初期設定ファイル
+# このファイルはインストール時にデフォルト設定として使用されます。
+# 配布前にこのファイルを編集することで、組織向けの初期設定を配布できます。
+#
+# 設定ファイルの場所: %LOCALAPPDATA%\timetracker\integrations.toml
+# ユーザーは上記パスのファイルを直接編集することで設定を変更できます。
+
+# === 外部連携プラグイン設定 ===
+# 複数の連携先を設定可能です。
+
+# [[integrations]]
+# name = "my-redmine"
+# enabled = false
+# type = "redmine"
+#
+# [integrations.config]
+# url = "https://redmine.example.com"
+# api_key = "your-api-key-here"
+# default_activity_id = 9
+#
+# [[integrations.config.rules]]
+# pattern = "#(\\d+)"
+# source = "window_title"
+#
+# [[integrations.config.rules]]
+# pattern = "Issue (\\d+)"
+# source = "window_title"
+
+# === データアップロード設定 ===
+
+# [upload]
+# server_url = "https://timetracker.example.com/api/upload"
+# enabled = false
+# auto_upload = false
+# auto_upload_interval_minutes = 60
+# min_duration_seconds = 600
